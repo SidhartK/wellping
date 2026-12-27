@@ -369,6 +369,7 @@ struct FoodPersistence: SignalPersistence {
             h.combine(Int((m.hour * 100).rounded()))
             h.combine(m.label); h.combine(m.placeName)
             h.combine(m.location); h.combine(m.suspect)
+            h.combine(m.portion); h.combine(m.isLeftovers)
         }
         return h.finalize()
     }
@@ -397,18 +398,24 @@ struct FoodPersistence: SignalPersistence {
                 placeName = trimmed
             }
             // Restaurant named → out; blank → home. The check-in no longer asks
-            // for a mode chip; the place field is the whole signal.
+            // for a mode chip; the place field is the whole signal. Leftovers
+            // eaten at home still name the restaurant: the food is what matters.
             let location: LocationMode = trimmed.isEmpty ? .home : .out
             let startAt = ctx.at(hours: meal.hour)
+            var tags: [String] = []
+            if meal.suspect { tags.append(EventTag.suspectedAllergen) }
+            if meal.isLeftovers { tags.append(EventTag.leftovers) }
             ctx.store.add(
                 kind: .food,
                 startAt: startAt,
                 dayKey: ctx.dayKey,
                 label: label,
+                // nil = the whole meal, which is also what every older event means.
+                amount: meal.portion < 1 ? meal.portion : nil,
                 place: place,
                 locationMode: location,
                 dayPart: ctx.dayPart(hour: meal.hour),
-                tags: meal.suspect ? [EventTag.suspectedAllergen] : [],
+                tags: tags,
                 placeName: placeName
             )
         }
@@ -425,7 +432,9 @@ struct FoodPersistence: SignalPersistence {
                 // eaten out rather than dropping the only fact available.
                 location: event.locationMode ?? (placeName.isEmpty ? nil : .out),
                 placeName: placeName,
-                suspect: event.tags.contains(EventTag.suspectedAllergen)
+                suspect: event.tags.contains(EventTag.suspectedAllergen),
+                portion: event.amount.map { min(max($0, 0.5), 1) } ?? 1,
+                isLeftovers: event.tags.contains(EventTag.leftovers)
             )
         }
     }

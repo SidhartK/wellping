@@ -254,4 +254,10 @@ enum EventTag {
     /// quick "how are you?" tap. Check-in mood is one reading per mode: changing
     /// your mind replaces it. Quick moods stay additive.
     static let checkIn = "check-in"
+
+    /// A meal that is the rest of an earlier restaurant meal (takeout split
+    /// across sittings). It carries that restaurant's place, so the restaurant
+    /// engines treat it as continued exposure; `visitCount` leaves it out so
+    /// one order is not counted as two visits.
+    static let leftovers = "leftovers"
 }

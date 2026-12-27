@@ -1064,6 +1064,24 @@ final class RestaurantFatigueTests: XCTestCase {
         XCTAssertEqual(report.days.count, 16)
     }
 
+    /// Leftovers the next day carry the restaurant, so the day after *them* is an
+    /// exposure outcome too, and the original visit day is not in the baseline.
+    func testLeftoversExtendTheExposureWindow() {
+        var events = fixture()
+        var leftover = meal(key(11), place: noodle, name: "Noodle Bar")
+        leftover = EventSnapshot(
+            id: leftover.id, kind: .food, startAt: at(key(11), 12.5), endAt: nil, intensity: nil,
+            label: "dinner", amount: 0.5, placeID: noodle, placeName: "Noodle Bar",
+            placeCategory: nil, locationMode: .out, dayPart: .afternoon, source: .manual,
+            tags: [EventTag.leftovers], note: nil, dayKey: key(11)
+        )
+        events.append(leftover)
+
+        let report = RestaurantFatigueEngine.report(events, zones: ZoneTimeline(homeZone: utc))
+        let noodleBar = report.tested.first { $0.name == "Noodle Bar" }!
+        XCTAssertEqual(noodleBar.outcomes.map(\.dayKey), [2, 5, 8, 11, 12].map(key))
+    }
+
     func testAdjustedPIsBenjaminiHochbergAcrossTestedPlaces() {
         let report = RestaurantFatigueEngine.report(fixture(), zones: ZoneTimeline(homeZone: utc))
         let raw = report.tested.map(\.pOneSided)

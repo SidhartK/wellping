@@ -325,14 +325,27 @@ final class LogStore {
     }
 
     /// Derived rather than stored — a cached count goes stale on delete.
+    /// Leftovers are the same order eaten later, not another visit.
     func visitCount(for place: Place) -> Int {
-        place.events.filter { $0.kind == .food }.count
+        place.events.filter { $0.kind == .food && !$0.tags.contains(EventTag.leftovers) }.count
+    }
+
+    /// Recent restaurant meals before `dayKey` (most recent first), for the
+    /// food card's "rest of …" chips. Same-day meals come from the draft.
+    func recentRestaurantMeals(before dayKey: String, days: Int = 2) -> [EventSnapshot] {
+        (1...max(days, 1)).compactMap { DayKey.offset(dayKey, by: -$0) }
+            .flatMap { key in
+                snapshots(on: key)
+                    .filter(RestaurantSuspicionEngine.isRestaurantMeal)
+                    .sorted { $0.startAt > $1.startAt }
+            }
     }
 
     /// Drop Place rows that were never attached to a submitted meal (e.g. typed
-    /// prefixes left behind by older autosave behaviour).
+    /// prefixes left behind by older autosave behaviour). Any food event keeps a
+    /// place, leftovers included.
     func pruneUnusedPlaces() {
-        let orphans = allPlaces().filter { visitCount(for: $0) == 0 }
+        let orphans = allPlaces().filter { !$0.events.contains { $0.kind == .food } }
         guard !orphans.isEmpty else { return }
         for place in orphans { context.delete(place) }
         save()

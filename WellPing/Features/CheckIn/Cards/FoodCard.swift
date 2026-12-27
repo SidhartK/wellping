@@ -17,6 +17,8 @@ struct FoodCard: View {
     /// live read would offer your own half-typed word as the top suggestion.
     @State private var foodTrie = PrefixTrie()
     @State private var placeTrie = PrefixTrie()
+    /// Restaurant meals from the previous two days, for "rest of …" chips.
+    @State private var recentOut: [EventSnapshot] = []
 
     private var travel: TravelDayContext {
         TravelDayContext(dayKey: draft.dayKey, extraLegs: draft.flights.map(\.asLeg))
@@ -62,6 +64,40 @@ struct FoodCard: View {
         guard let store else { return }
         foodTrie = store.foodTrie()
         placeTrie = store.placeTrie()
+        recentOut = store.recentRestaurantMeals(before: draft.dayKey)
+    }
+
+    /// A restaurant meal this one could be the rest of.
+    private struct LeftoverSource: Identifiable {
+        var id: String { "\(label.lowercased())|\(place.lowercased())" }
+        let label: String
+        let place: String
+        /// "earlier", "yesterday" or a short date.
+        let when: String
+    }
+
+    /// Earlier restaurant meals today (from the draft), then the last two days.
+    /// One chip per dish and place, at most three.
+    private func leftoverSources(for meal: CheckInDraft.MealDraft) -> [LeftoverSource] {
+        let today = draft.meals
+            .filter { $0.id != meal.id && $0.hour < meal.hour && !$0.isLeftovers }
+            .sorted { $0.hour > $1.hour }
+            .compactMap { m -> LeftoverSource? in
+                let place = m.placeName.trimmingCharacters(in: .whitespacesAndNewlines)
+                let label = m.label.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !place.isEmpty, !label.isEmpty else { return nil }
+                return LeftoverSource(label: label, place: place, when: "earlier")
+            }
+        let yesterday = DayKey.offset(draft.dayKey, by: -1)
+        let before = recentOut
+            .filter { !$0.tags.contains(EventTag.leftovers) }
+            .compactMap { e -> LeftoverSource? in
+                guard let place = e.placeName, let label = e.label, !label.isEmpty else { return nil }
+                let when = e.dayKey == yesterday ? "yesterday" : DayKey.displayLabel(for: e.dayKey)
+                return LeftoverSource(label: label, place: place, when: when)
+            }
+        var seen = Set<String>()
+        return (today + before).filter { seen.insert($0.id).inserted }.prefix(3).map { $0 }
     }
 
     private var selectedIndex: Int? {
@@ -97,11 +133,79 @@ struct FoodCard: View {
                 placeholder: "restaurant (optional)",
                 trie: placeTrie
             )
+
+            portionRow(at: index)
+            leftoversRow(at: index)
         }
         .padding(12)
         .background {
             RoundedRectangle(cornerRadius: 8)
                 .fill(palette.food.opacity(palette.isDark ? 0.10 : 0.12))
+        }
+    }
+
+    private func portionRow(at index: Int) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("how much?")
+                .font(WPFont.caption)
+                .foregroundStyle(palette.inkSoft)
+            HStack(spacing: 8) {
+                ForEach(CheckInDraft.MealDraft.portions, id: \.value) { option in
+                    PixelChip(
+                        title: option.title,
+                        accent: palette.food,
+                        isOn: draft.meals[index].portion == option.value
+                    ) {
+                        draft.meals[index].portion = option.value
+                    }
+                }
+            }
+        }
+    }
+
+    /// Marked leftovers: one chip to undo. Otherwise: "rest of …" chips from
+    /// recent restaurant meals; tapping one fills in the dish and the place.
+    @ViewBuilder
+    private func leftoversRow(at index: Int) -> some View {
+        let meal = draft.meals[index]
+        if meal.isLeftovers {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("leftovers")
+                    .font(WPFont.caption)
+                    .foregroundStyle(palette.inkSoft)
+                PixelChip(
+                    title: "rest of \(meal.label) · \(meal.placeName)",
+                    accent: palette.food,
+                    isOn: true
+                ) {
+                    draft.meals[index].isLeftovers = false
+                }
+            }
+        } else {
+            let sources = leftoverSources(for: meal)
+            if !sources.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("leftovers?")
+                        .font(WPFont.caption)
+                        .foregroundStyle(palette.inkSoft)
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 8) {
+                            ForEach(sources) { source in
+                                PixelChip(
+                                    title: "rest of \(source.label) · \(source.place) · \(source.when)",
+                                    accent: palette.food,
+                                    isOn: false
+                                ) {
+                                    draft.meals[index].label = source.label
+                                    draft.meals[index].placeName = source.place
+                                    draft.meals[index].isLeftovers = true
+                                }
+                            }
+                        }
+                    }
+                    .scrollIndicators(.hidden)
+                }
+            }
         }
     }
 }

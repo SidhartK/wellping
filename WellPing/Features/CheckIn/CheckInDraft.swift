@@ -186,6 +186,14 @@ final class CheckInDraft {
         /// User's own suspicion about this meal. A covariate, never the signal —
         /// see `EventTag.suspectedAllergen`.
         var suspect: Bool = false
+        /// Share of the meal actually eaten: 1 (all) or 0.5 (half). Coarse on
+        /// purpose — at 11pm you remember "half", not "three quarters".
+        var portion: Double = 1
+        /// The rest of an earlier restaurant meal, eaten later. Keeps that
+        /// restaurant's name so the exposure is not lost to "home".
+        var isLeftovers: Bool = false
+
+        static let portions: [(value: Double, title: String)] = [(0.5, "½"), (1, "all")]
 
         var asPoint: HourPoint { HourPoint(id: id, hour: hour) }
     }

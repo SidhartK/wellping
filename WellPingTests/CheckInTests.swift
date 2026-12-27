@@ -295,6 +295,58 @@ final class CheckInTests: XCTestCase {
         XCTAssertTrue(reloaded.meals.first?.suspect ?? false)
     }
 
+    // MARK: Half meals
+
+    func testHalfPortionAndLeftoversRoundTrip() {
+        let draft = CheckInDraft(dayKey: dayKey, mode: .evening)
+        draft.meals = [
+            .init(hour: 13, label: "pad see ew", placeName: "Thai Basil", portion: 0.5),
+            .init(hour: 19.5, label: "pad see ew", placeName: "Thai Basil",
+                  portion: 0.5, isLeftovers: true),
+            .init(hour: 8, label: "oatmeal"),
+        ]
+        commit(draft)
+
+        let meals = store.events(on: dayKey, kind: .food).sorted { $0.startAt < $1.startAt }
+        XCTAssertEqual(meals.map(\.amount), [nil, 0.5, 0.5], "a whole meal stores no amount")
+        XCTAssertEqual(meals.map { $0.tags.contains(EventTag.leftovers) }, [false, false, true])
+        // Leftovers eaten at home keep the restaurant, so the exposure is not lost.
+        XCTAssertEqual(meals.last?.locationMode, .out)
+
+        let reloaded = DraftLoader.load(dayKey: dayKey, mode: .evening, store: store)
+            .meals.sorted { $0.hour < $1.hour }
+        XCTAssertEqual(reloaded.map(\.portion), [1, 0.5, 0.5])
+        XCTAssertEqual(reloaded.map(\.isLeftovers), [false, false, true])
+    }
+
+    func testLeftoversAreNotCountedAsAnotherVisit() {
+        let draft = CheckInDraft(dayKey: dayKey, mode: .evening)
+        draft.meals = [
+            .init(hour: 13, label: "burrito", placeName: "Chipotle"),
+            .init(hour: 20, label: "burrito", placeName: "Chipotle", isLeftovers: true),
+        ]
+        commit(draft)
+
+        let place = store.allPlaces().first!
+        XCTAssertEqual(store.visitCount(for: place), 1)
+        store.pruneUnusedPlaces()
+        XCTAssertEqual(store.allPlaces().count, 1)
+    }
+
+    func testRecentRestaurantMealsLookBackTwoDays() {
+        let yesterday = DayKey.offset(dayKey, by: -1)!
+        let draft = CheckInDraft(dayKey: yesterday, mode: .evening)
+        draft.meals = [
+            .init(hour: 19, label: "ramen", placeName: "Ippudo"),
+            .init(hour: 8, label: "toast"),
+        ]
+        commit(draft)
+
+        let recent = store.recentRestaurantMeals(before: dayKey)
+        XCTAssertEqual(recent.map(\.label), ["ramen"])
+        XCTAssertTrue(store.recentRestaurantMeals(before: yesterday).isEmpty)
+    }
+
     // MARK: Sleep
 
     /// Sleep is stored on the **wake** day with `startAt` the evening before, so

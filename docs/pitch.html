@@ -1,0 +1,422 @@
+<title>Well Ping &mdash; pond direction</title>
+<style>
+  :root{
+    --water:#4C9FE3; --waterd:#3A82C4; --waterl:#7FC0EF; --sky:#CDEBFB;
+    --pad:#57B44A; --padd:#2F7D3A; --padl:#84D06B; --lotus:#F3A6C6; --lotusd:#E77CA6; --lotusl:#FBD4E4;
+    --frog:#77C86A; --frogd:#3B8B44; --frogl:#C6E9AE; --sun:#F7CE5B;
+    --ink:#274763; --inks:#5E80A0; --line:rgba(39,71,99,.14);
+    --card:#FFFFFF; --page:#EAF6FE; --cream:#FFF9EE;
+    --joy:#F6B94B; --calm:#5BC4A6; --proud:#7CC85B; --love:#F49AC0;
+    --tired:#8FA9C4; --stress:#EF8E7C; --sad:#6FA6DE; --anx:#C6A6E6;
+    --r:18px;
+    --disp:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;
+    --body:system-ui,-apple-system,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,monospace;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --water:#1C4C74; --waterd:#12365A; --waterl:#2E6796; --sky:#123048;
+    --pad:#3E8A45; --padd:#1E5A2C; --padl:#57A85E; --frog:#5FA857; --frogd:#2C6B37; --frogl:#8EC77E;
+    --ink:#E8F3FC; --inks:#9BB6CE; --line:rgba(170,205,235,.16);
+    --card:#15293C; --page:#0A1826; --cream:#1B2A3A;
+    --joy:#D9A845; --calm:#4FA88F; --proud:#69AC4F; --love:#D486A8;
+    --tired:#7893AE; --stress:#D07E6E; --sad:#5F8FC0; --anx:#A98BC9;
+  }}
+  :root[data-theme="dark"]{
+    --water:#1C4C74; --waterd:#12365A; --waterl:#2E6796; --sky:#123048;
+    --pad:#3E8A45; --padd:#1E5A2C; --padl:#57A85E; --frog:#5FA857; --frogd:#2C6B37; --frogl:#8EC77E;
+    --ink:#E8F3FC; --inks:#9BB6CE; --line:rgba(170,205,235,.16);
+    --card:#15293C; --page:#0A1826; --cream:#1B2A3A;
+    --joy:#D9A845; --calm:#4FA88F; --proud:#69AC4F; --love:#D486A8;
+    --tired:#7893AE; --stress:#D07E6E; --sad:#5F8FC0; --anx:#A98BC9;
+  }
+  :root[data-theme="light"]{
+    --water:#4C9FE3; --waterd:#3A82C4; --waterl:#7FC0EF; --sky:#CDEBFB;
+    --pad:#57B44A; --padd:#2F7D3A; --padl:#84D06B; --frog:#77C86A; --frogd:#3B8B44; --frogl:#C6E9AE;
+    --ink:#274763; --inks:#5E80A0; --line:rgba(39,71,99,.14);
+    --card:#FFFFFF; --page:#EAF6FE; --cream:#FFF9EE;
+    --joy:#F6B94B; --calm:#5BC4A6; --proud:#7CC85B; --love:#F49AC0;
+    --tired:#8FA9C4; --stress:#EF8E7C; --sad:#6FA6DE; --anx:#C6A6E6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0}
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 20px 80px;font-family:var(--body);color:var(--ink);background:var(--page)}
+  h1,h2,h3{font-family:var(--disp);font-weight:600;letter-spacing:-.01em;margin:0}
+  h1{font-size:34px;line-height:1.05;text-wrap:balance}
+  h2{font-size:22px;margin:0 0 4px}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--inks);margin:0 0 8px}
+  p.lede{font-size:16px;line-height:1.6;color:var(--inks);max-width:62ch;margin:8px 0 0}
+  .section{margin-top:52px}
+  .section-head{margin-bottom:18px}
+  .muted{color:var(--inks)}
+  .row{display:flex;gap:16px;flex-wrap:wrap}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+  .brandchip{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:600;font-size:18px}
+  .toggle{border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:var(--disp);font-weight:600;font-size:13px;border-radius:999px;padding:8px 14px;cursor:pointer}
+  .toggle:hover{border-color:var(--waterd)}
+  .phone{width:300px;border-radius:34px;padding:10px;background:#12283c;box-shadow:0 18px 44px rgba(20,50,80,.28);position:relative;flex:0 0 auto}
+  .screen{position:relative;border-radius:26px;overflow:hidden;height:600px;background:var(--water)}
+  .screen canvas{position:absolute;inset:0;width:100%;height:100%}
+  .notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:96px;height:20px;background:#12283c;border-radius:0 0 14px 14px;z-index:6}
+  .screen-ui{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;padding:44px 16px 18px;pointer-events:none}
+  .picks{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:720px){.picks{grid-template-columns:1fr}}
+  .pick{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:12px;cursor:pointer;transition:transform .15s,border-color .15s;text-align:left}
+  .pick:hover{transform:translateY(-3px)}
+  .pick.sel{border-color:var(--proud)}
+  .pick canvas{width:100%;height:150px;border-radius:12px;display:block;background:var(--water)}
+  .pick h3{font-size:16px;margin:10px 2px 2px}
+  .pick p{margin:0 2px;font-size:13px;color:var(--inks);line-height:1.45}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;color:var(--frogd);background:color-mix(in srgb,var(--frog) 24%,transparent);padding:3px 9px;border-radius:999px;margin-top:8px;font-weight:600}
+  .demos{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:720px){.demos{grid-template-columns:1fr}}
+  .demo{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 20px}
+  .demo.wide{grid-column:1/-1}
+  .demo-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px}
+  .demo-head h3{font-size:17px}
+  .taps{font-family:var(--mono);font-size:12px;color:var(--inks);white-space:nowrap}
+  .taps b{color:var(--proud);font-weight:600}
+  .demo .q{font-size:14px;color:var(--inks);margin:2px 0 14px}
+  .old{font-family:var(--mono);font-size:12px;color:var(--inks);margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+  .old b{color:var(--stress);font-weight:600}
+  /* mood tiles */
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .tile{border:none;border-radius:16px;padding:12px 4px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .12s;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+  .tile:hover{transform:translateY(-3px)}
+  .tile.sel{outline:3px solid var(--ink);outline-offset:2px}
+  .tile canvas{width:52px;height:52px}
+  .tile span{font-family:var(--disp);font-weight:600;font-size:12px}
+  /* timeline */
+  .tl{position:relative;height:62px;border-radius:14px;background:color-mix(in srgb,var(--waterd) 14%,transparent);border:1px solid var(--line);margin-top:6px;touch-action:none;overflow:hidden;cursor:crosshair}
+  .tl .seg{position:absolute;top:0;bottom:0;pointer-events:none;border-radius:6px}
+  .tl .seg .x{position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.85);color:#333;font-size:12px;line-height:16px;text-align:center;pointer-events:auto;cursor:pointer}
+  .tl .ticks{position:absolute;inset:0;display:flex;justify-content:space-between;padding:0 4px;pointer-events:none;font-family:var(--mono);font-size:10px;color:var(--inks)}
+  .tl .ticks span{align-self:flex-end;padding-bottom:4px}
+  .readout{font-family:var(--mono);font-size:12px;color:var(--ink);margin-top:10px;min-height:16px}
+  .readout b{color:var(--stress)}
+  /* food */
+  .field input{width:100%;font-family:var(--body);font-size:15px;color:var(--ink);background:color-mix(in srgb,var(--waterd) 8%,transparent);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .field input:focus{outline:none;border-color:var(--waterd)}
+  .sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{font-family:var(--body);font-size:13px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+  .chip:hover{border-color:var(--waterd)}
+  .timepick{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .timeslider{flex:1;position:relative;height:40px;border-radius:12px;background:color-mix(in srgb,var(--waterd) 10%,transparent);border:1px solid var(--line);touch-action:none;cursor:ew-resize;overflow:hidden}
+  .timeslider .knob{position:absolute;top:4px;bottom:4px;width:10px;margin-left:-5px;border-radius:6px;background:var(--sun);box-shadow:0 0 0 2px var(--card)}
+  .timeval{font-family:var(--mono);font-size:14px;font-weight:600;min-width:74px;text-align:right}
+  .added{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+  .tagm{font-family:var(--body);font-size:13px;background:color-mix(in srgb,var(--proud) 24%,transparent);color:var(--ink);border-radius:10px;padding:7px 11px}
+  /* calendar mini */
+  .calmini{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-width:280px}
+  .calmini canvas{width:100%;aspect-ratio:1;border-radius:8px;display:block}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .foot{margin-top:56px;padding:22px 24px;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+  .foot ol{margin:8px 0 0;padding-left:20px;line-height:1.7}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .btn{font-family:var(--disp);font-weight:600;font-size:14px;border-radius:12px;padding:11px 18px;border:none;cursor:pointer;background:var(--proud);color:#123}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+</style>
+
+<h2 class="sr-only">Interactive design pitch for the Well Ping app in a pixel lily-pond style, with mascot options, tile-based mood picker, a mood calendar, multi-range tired and coffee timelines, and food with a timestamp.</h2>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="brandchip"><canvas id="logo" width="34" height="34" style="width:34px;height:34px"></canvas> Well Ping</div>
+    <button class="toggle" id="themeBtn"><span id="themeLbl">Dusk</span></button>
+  </div>
+
+  <p class="eyebrow">Take 2 &middot; pixel lily-pond</p>
+  <h1>A sunny little pond,<br>a frog, faster check-ins.</h1>
+  <p class="lede">Reworked to your references: flat pond-blue with crisp pixel outlines and ripples, a frog on a lily pad instead of a fish, and the mood grid rebuilt as chunky tiles. The selectors now do everything you asked &mdash; multiple tired &amp; coffee spans, food with its own time, and one scroll instead of a Next button. Everything's live; poke at it.</p>
+
+  <div class="section">
+    <div class="row" style="align-items:flex-start">
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <canvas id="hero"></canvas>
+        <div class="screen-ui">
+          <div style="font-family:var(--disp);font-weight:600;font-size:15px;color:#fff;text-shadow:0 1px 3px rgba(0,50,80,.5)">Today &middot; feeling <span id="heroMood">good</span></div>
+          <div style="margin-top:auto;background:rgba(255,255,255,.92);border-radius:14px;padding:11px;text-align:center;font-family:var(--disp);font-weight:600;font-size:14px;color:#274763">Evening check-in</div>
+        </div>
+      </div></div>
+      <div style="flex:1;min-width:260px">
+        <p class="eyebrow">The look</p>
+        <h2>Flat pond, crisp pixels</h2>
+        <p class="lede" style="margin-top:6px">No more moody gradient. Bright flat water like your lotus picture, chunky pixel lily pads and lotus, white ripple rings, and a frog that blinks and hops between pads. Tap the water to make a ripple. Daylight pond by day, calm dusk pond at night &mdash; driven by the clock you already have.</p>
+        <div class="pill">tap the pond to ripple</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><p class="eyebrow">Choose one &middot; 01</p><h2>Who lives on the pad?</h2>
+      <p class="muted" style="font-size:14px;margin:2px 0 0">Hover to make them hop. All pixel-outlined to match the scene.</p></div>
+    <div class="picks" id="mascotPicks">
+      <button class="pick sel" data-m="frog"><canvas class="mascotc" data-mm="frog" width="252" height="150"></canvas>
+        <h3>Sprout the frog</h3><p>Straight from your reference. Blinks, puffs when happy, most expressive.</p></button>
+      <button class="pick" data-m="koi"><canvas class="mascotc" data-mm="koi" width="252" height="150"></canvas>
+        <h3>Dot the koi</h3><p>A pond fish if you'd rather keep fish. Calm, drifts in circles.</p></button>
+      <button class="pick" data-m="duck"><canvas class="mascotc" data-mm="duck" width="252" height="150"></canvas>
+        <h3>Pib the duckling</h3><p>Paddles across the top. Coziest, cheekiest.</p></button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><p class="eyebrow">Try it &middot; 02</p><h2>Mood, as a tile</h2>
+      <p class="muted" style="font-size:14px;margin:2px 0 0">Chunky faces like your journal reference. One tap. History becomes a wall of these.</p></div>
+    <div class="demos">
+      <div class="demo">
+        <div class="demo-head"><h3>Pick a feeling</h3><span class="taps">taps: <b id="t-mood">0</b></span></div>
+        <p class="q">How are you, in a word?</p>
+        <div class="tiles" id="tileGrid"></div>
+        <div class="old">Are these eight the right words? This becomes your permanent mood vocabulary &mdash; tell me to add, cut, or rename any.</div>
+      </div>
+      <div class="demo">
+        <div class="demo-head"><h3>&hellip;and history fills in</h3></div>
+        <p class="q">Every logged day is its tile. A month at a glance.</p>
+        <div class="calmini" id="calMini"></div>
+        <div class="old">Empty squares = not logged (never a fake blank). This is the calendar you asked for, in the mood-tile style.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><p class="eyebrow">Try it &middot; 03</p><h2>Faster, multi-span selectors</h2>
+      <p class="muted" style="font-size:14px;margin:2px 0 0">Drag to add a span; add as many as you like; tap a span's &times; to drop it.</p></div>
+    <div class="demos">
+      <div class="demo">
+        <div class="demo-head"><h3>Tired &mdash; when, as often as you like</h3><span class="taps">spans: <b id="t-tired">0</b></span></div>
+        <p class="q">Drag across each stretch you felt tired. Multiple is fine.</p>
+        <div class="tl" id="tlTired" data-accent="tired"><div class="ticks"><span>6a</span><span>9</span><span>12p</span><span>3</span><span>6</span><span>9</span><span>12a</span></div></div>
+        <div class="readout" id="tiredOut">drag to add a tired span</div>
+        <div class="old">Now: <b>4 rows &times; up to 5 taps</b>. New: one drag per stretch, add as many as the day had.</div>
+      </div>
+      <div class="demo">
+        <div class="demo-head"><h3>Coffee &mdash; each cup's window</h3><span class="taps">spans: <b id="t-caf">0</b></span></div>
+        <p class="q">Drag the window you sipped each pot. Dose is automatic.</p>
+        <div class="tl" id="tlCaf" data-accent="joy"><div class="ticks"><span>6a</span><span>9</span><span>12p</span><span>3</span><span>6</span><span>9</span><span>12a</span></div></div>
+        <div class="readout" id="cafOut">&#9749; moka pot &middot; <b>~100&nbsp;mg each</b> &middot; drag a window per pot</div>
+        <div class="old">Now: <b>pick drink + size every time</b>. New: your 8.5g pot is remembered; just draw when you sipped.</div>
+      </div>
+      <div class="demo wide">
+        <div class="demo-head"><h3>Food &mdash; a time, then type</h3><span class="taps">entries: <b id="t-food">0</b></span></div>
+        <p class="q">Set the time (starts at now), type the food, optional place. Add as many as you ate.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div>
+            <div class="timepick">
+              <div class="timeslider" id="foodTime"><div class="knob" id="foodKnob"></div></div>
+              <div class="timeval" id="foodTimeVal">7:30 pm</div>
+            </div>
+            <div class="field"><input id="foodIn" placeholder="type a food&hellip;" autocomplete="off" aria-label="food"></div>
+            <div class="sugg" id="foodSugg"></div>
+            <div class="field" style="margin-top:8px"><input id="placeIn" placeholder="from where? (optional)" autocomplete="off" aria-label="place"></div>
+            <div class="sugg" id="placeSugg"></div>
+            <div style="margin-top:10px"><button class="chip" id="foodAdd" style="border-color:var(--proud);color:var(--frogd)">+ add this</button></div>
+          </div>
+          <div>
+            <div class="added" id="foodAdded"><div class="muted" style="font-size:13px">nothing added yet &mdash; no fixed meal slots, just times.</div></div>
+          </div>
+        </div>
+        <div class="old">Now: <b>3 meal chips</b>. New: a real timestamp per bite (defaults to now = zero taps), type-first, learns your regulars &amp; restaurants.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <p class="eyebrow">Once you're happy</p>
+    <h2>What I'll build</h2>
+    <ol>
+      <li>Pond scene in the chosen critter, clock-driven day/dusk, in the real app.</li>
+      <li>Mood tiles + the tile calendar as your history view.</li>
+      <li>Tired &amp; coffee as multi-span timelines; coffee auto-doses your moka pot (~100&nbsp;mg/pot).</li>
+      <li>Food as timestamp-first with learned autocomplete &mdash; no meal slots.</li>
+      <li>The whole check-in as one scroll, no Next button.</li>
+    </ol>
+    <div class="btnrow">
+      <button class="btn" onclick="sendPrompt('The '+picks.mascot+' mascot and this pond look are right. Build it: pond visuals, mood tiles + tile calendar, multi-span tired/coffee, food-by-timestamp, scroll-based check-in.')">This is it &mdash; build it</button>
+      <button class="btn ghost" onclick="sendPrompt('Notes on take 2: ')">Some notes first</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CS=getComputedStyle(document.documentElement);
+const cv=n=>CS.getPropertyValue(n).trim();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const picks={mascot:'frog'};
+function isDark(){const a=document.documentElement.getAttribute('data-theme');return a?a==='dark':matchMedia('(prefers-color-scheme: dark)').matches;}
+
+/* pixel helper: draw at low res, upscale crisp */
+function px(ctx,w,h,scale,fn){const o=document.createElement('canvas');o.width=w;o.height=h;fn(o.getContext('2d'));ctx.imageSmoothingEnabled=false;ctx.drawImage(o,0,0,w*scale,h*scale);}
+function outlineShape(o,fill,ink,path){o.fillStyle=ink;for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){o.save();o.translate(dx,dy);path(o);o.fill();o.restore();}o.fillStyle=fill;path(o);o.fill();}
+
+/* ---------- pond objects (drawn in ~pixel coords, ink outline) ---------- */
+function lilyPad(o,cx,cy,r,rot){const ink=cv('--padd');
+  const path=q=>{q.beginPath();for(let a=0;a<Math.PI*2;a+=0.02){const notch=(Math.abs(a-rot)<0.5)?0.55:1;q.lineTo(cx+Math.cos(a)*r*notch,cy+Math.sin(a)*r*0.82*notch);}q.closePath();};
+  outlineShape(o,cv('--pad'),ink,path);
+  o.fillStyle=cv('--padl');o.beginPath();o.ellipse(cx-r*0.2,cy-r*0.25,r*0.4,r*0.28,0,0,7);o.fill();
+  o.strokeStyle=ink;o.lineWidth=1;for(let k=0;k<5;k++){o.beginPath();o.moveTo(cx,cy);const a=rot+0.9+k*0.85;o.lineTo(cx+Math.cos(a)*r*0.85,cy+Math.sin(a)*r*0.7);o.stroke();}
+}
+function lotus(o,cx,cy){const ink=cv('--lotusd');
+  for(let ring=0;ring<2;ring++){const rr=ring?9:14,off=ring?0.4:0;
+    for(let a=0;a<Math.PI*2;a+=Math.PI/4){const px2=cx+Math.cos(a+off)*rr*0.5,py=cy+Math.sin(a+off)*rr*0.4;
+      const path=q=>{q.beginPath();q.ellipse(px2,py-4,4,7,a+off,0,7);q.closePath();};
+      outlineShape(o,ring?cv('--lotusl'):cv('--lotus'),ink,path);}}
+  o.fillStyle=cv('--sun');o.beginPath();o.ellipse(cx,cy,3.5,3.5,0,0,7);o.fill();
+}
+function ripple(o,cx,cy,r){o.strokeStyle='rgba(255,255,255,.75)';o.lineWidth=1.4;o.beginPath();o.ellipse(cx,cy,r,r*0.7,0,0,7);o.stroke();}
+
+/* critters */
+function frog(o,blink){const g=cv('--frog'),d=cv('--frogd'),b=cv('--frogl');
+  outlineShape(o,g,d,q=>{q.beginPath();q.ellipse(16,20,13,10,0,0,7);q.closePath();});
+  outlineShape(o,b,d,q=>{q.beginPath();q.ellipse(16,24,9,5,0,0,7);q.closePath();});
+  [[9,10],[23,10]].forEach(([ex,ey])=>{outlineShape(o,g,d,q=>{q.beginPath();q.ellipse(ex,ey,4,4,0,0,7);q.closePath();});
+    o.fillStyle='#fff';o.beginPath();o.ellipse(ex,ey,2.4,blink?0.5:2.4,0,0,7);o.fill();
+    if(!blink){o.fillStyle='#213';o.beginPath();o.ellipse(ex,ey,1.2,1.2,0,0,7);o.fill();}});
+  o.strokeStyle='#213';o.lineWidth=1.4;o.lineCap='round';o.beginPath();o.arc(16,19,6,0.1*Math.PI,0.9*Math.PI);o.stroke();
+  o.fillStyle=d;[[8,22],[24,22]].forEach(([sx,sy])=>{o.beginPath();o.ellipse(sx,sy,1.3,1.3,0,0,7);o.fill();});
+  o.fillStyle=g;[[6,27],[26,27]].forEach(([fx,fy])=>{outlineShape(o,g,d,q=>{q.beginPath();q.ellipse(fx,fy,3,2,0,0,7);q.closePath();});});
+}
+function koi(o){const w='#fff',or='#F58B4C',d='#C85A2A';
+  outlineShape(o,w,d,q=>{q.beginPath();q.ellipse(16,18,12,8,0,0,7);q.closePath();});
+  o.fillStyle=or;o.beginPath();o.ellipse(12,15,4,3,0,0,7);o.fill();o.beginPath();o.ellipse(20,20,5,3.5,0,0,7);o.fill();
+  outlineShape(o,or,d,q=>{q.beginPath();q.moveTo(26,18);q.lineTo(32,12);q.lineTo(30,18);q.lineTo(32,24);q.closePath();});
+  o.fillStyle='#213';o.beginPath();o.ellipse(9,17,1.5,1.5,0,0,7);o.fill();
+}
+function duck(o){const y=cv('--joy'),d='#C99A2E',bk='#F4A63C';
+  outlineShape(o,y,d,q=>{q.beginPath();q.ellipse(16,20,12,8,0,0,7);q.closePath();});
+  outlineShape(o,y,d,q=>{q.beginPath();q.ellipse(23,12,6,6,0,0,7);q.closePath();});
+  outlineShape(o,bk,'#C97A1E',q=>{q.beginPath();q.ellipse(28,13,3.5,2,0,0,7);q.closePath();});
+  o.fillStyle='#213';o.beginPath();o.ellipse(24,11,1.4,1.4,0,0,7);o.fill();
+  o.fillStyle=d;o.beginPath();o.ellipse(10,18,4,3,0,0,7);o.fill();
+}
+function drawCritter(o,m,blink){o.clearRect(0,0,32,32);if(m==='frog')frog(o,blink);else if(m==='koi')koi(o);else duck(o);}
+
+/* ---------- animated hero pond ---------- */
+const hero=document.getElementById('hero');let ripples=[],pads=[],hop=0,blinkT=0;
+function setupHero(){const dpr=Math.min(devicePixelRatio,2);hero.width=280*dpr;hero.height=600*dpr;hero.getContext('2d').scale(dpr,dpr);
+  pads=[{x:80,y:250,r:44,rot:0.6},{x:210,y:170,r:30,rot:2.2},{x:150,y:430,r:52,rot:4},{x:70,y:470,r:26,rot:1}];
+  ripples=[];}
+hero.addEventListener('click',e=>{const r=hero.getBoundingClientRect();ripples.push({x:(e.clientX-r.left)/r.width*280,y:(e.clientY-r.top)/r.height*600,r:2});});
+function heroFrame(t){const c=hero.getContext('2d'),W=280,H=600,dark=isDark();
+  c.fillStyle=cv('--water');c.fillRect(0,0,W,H);
+  c.fillStyle=dark?'rgba(255,255,255,.03)':'rgba(255,255,255,.10)';for(let i=0;i<3;i++)c.fillRect(0,120+i*160+Math.sin(t/1400+i)*6,W,40);
+  ambientRipples(c,t,W,H);
+  pads.forEach(p=>{const bob=Math.sin(t/1200+p.x)*3;ripple(c,p.x,p.y+bob,p.r*1.05);lilyPad(c,p.x,p.y+bob,p.r,p.rot);});
+  lotus(c,210,170+Math.sin(t/1200+210)*3);
+  ripples=ripples.filter(r=>{r.r+=1.1;if(r.r>26)return false;c.strokeStyle='rgba(255,255,255,'+(1-r.r/26)*0.7+')';c.lineWidth=1.4;c.beginPath();c.ellipse(r.x,r.y,r.r,r.r*0.7,0,0,7);c.stroke();return true;});
+  // frog on the big pad, hops occasionally
+  blinkT+=16;const blink=(blinkT%3200)<140;
+  const host=pads[2],bob=Math.sin(t/1200+host.x)*3;
+  hop=Math.abs(Math.sin(t/2600))*(reduce?0:1);const fy=host.y+bob-18-hop*22;
+  c.save();c.translate(host.x-16,fy-16);px(c,32,32,1.5,o=>drawCritter(o,picks.mascot,blink));c.restore();
+}
+function ambientRipples(c,t,W,H){c.strokeStyle=isDark()?'rgba(180,220,255,.10)':'rgba(255,255,255,.28)';c.lineWidth=1;
+  for(let i=0;i<6;i++){const x=(i*63+t/40)%(W+40)-20,y=90+((i*97)%400);c.beginPath();c.ellipse(x,y,7,4,0,0,7);c.stroke();}}
+
+/* mascot thumbnails */
+function drawMascotThumb(cn){const c=cn.getContext('2d'),m=cn.dataset.mm;c.clearRect(0,0,252,150);
+  c.fillStyle=cv('--water');c.fillRect(0,0,252,150);
+  for(let i=0;i<3;i++){c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=1;c.beginPath();c.ellipse(40+i*90,120,10,5,0,0,7);c.stroke();}
+  lilyPad(c,126,104,40,0.6);ripple(c,126,110,44);
+  c.save();c.translate(126-24,58);px(c,32,32,1.5,o=>drawCritter(o,m,false));c.restore();
+}
+
+/* ---------- mood tiles ---------- */
+const moods=[['joy','Happy','--joy'],['calm','Calm','--calm'],['proud','Productive','--proud'],['love','Excited','--love'],
+  ['tired','Tired','--tired'],['stress','Stressed','--stress'],['sad','Sad','--sad'],['anx','Anxious','--anx']];
+function moodFace(o,key){o.clearRect(0,0,52,52);
+  o.fillStyle='#fff';const eye=(x,y,r)=>{o.beginPath();o.ellipse(x,y,r,r,0,0,7);o.fill();};
+  const st=(fn)=>{o.strokeStyle='#243';o.lineWidth=2.4;o.lineCap='round';o.beginPath();fn();o.stroke();};
+  const heart=(x,y)=>{o.fillStyle='#E5486F';o.beginPath();o.moveTo(x,y+2);o.bezierCurveTo(x-3,y-2,x-6,y+2,x,y+6);o.bezierCurveTo(x+6,y+2,x+3,y-2,x,y+2);o.fill();};
+  o.fillStyle='#243';
+  switch(key){
+    case 'joy':eye(19,20,3);eye(33,20,3);st(()=>o.arc(26,26,8,0.12*Math.PI,0.88*Math.PI));break;
+    case 'calm':st(()=>{o.moveTo(14,21);o.lineTo(24,21);o.moveTo(28,21);o.lineTo(38,21);});st(()=>o.arc(26,28,4,0.15*Math.PI,0.85*Math.PI));break;
+    case 'proud':eye(19,20,3);eye(33,20,3);st(()=>{o.moveTo(19,31);o.lineTo(33,31);});break;
+    case 'love':heart(18,19);heart(34,19);st(()=>o.arc(26,27,7,0.1*Math.PI,0.9*Math.PI));break;
+    case 'tired':st(()=>{o.moveTo(14,22);o.lineTo(23,22);o.moveTo(29,22);o.lineTo(38,22);});st(()=>o.arc(26,34,5,1.2*Math.PI,1.8*Math.PI));o.font='bold 11px sans-serif';o.fillText('z',38,16);break;
+    case 'stress':o.lineWidth=2.4;st(()=>{o.moveTo(14,17);o.lineTo(22,21);o.moveTo(38,17);o.lineTo(30,21);});st(()=>{o.moveTo(18,32);o.lineTo(21,29);o.lineTo(24,32);o.lineTo(28,29);o.lineTo(31,32);o.lineTo(34,29);});break;
+    case 'sad':eye(19,21,2.8);eye(33,21,2.8);st(()=>o.arc(26,36,7,1.15*Math.PI,1.85*Math.PI));o.fillStyle='#8FD0F0';o.beginPath();o.ellipse(33,27,1.6,2.6,0,0,7);o.fill();break;
+    case 'anx':eye(19,21,3.4);eye(33,21,3.4);o.fillStyle='#fff';eye(18,20,1.2);eye(32,20,1.2);o.fillStyle='#243';st(()=>{o.moveTo(18,33);o.quadraticCurveTo(26,29,34,33);});break;
+  }
+}
+const tileGrid=document.getElementById('tileGrid');let moodTaps=0;
+moods.forEach(([k,label,tok])=>{const b=document.createElement('button');b.className='tile';b.style.background=cv(tok);
+  const cn=document.createElement('canvas');cn.width=52;cn.height=52;b.appendChild(cn);moodFace(cn.getContext('2d'),k);
+  const sp=document.createElement('span');sp.textContent=label;sp.style.color=cv('--ink');b.appendChild(sp);
+  b.onclick=()=>{document.querySelectorAll('.tile').forEach(t=>t.classList.remove('sel'));b.classList.add('sel');
+    moodTaps++;document.getElementById('t-mood').textContent=moodTaps;document.getElementById('heroMood').textContent=label.toLowerCase();};
+  tileGrid.appendChild(b);});
+
+/* mood calendar mini */
+const calMini=document.getElementById('calMini');
+const seed=[0,1,2,3,5,-1,0,2,2,4,1,0,7,3,2,-1,5,0,1,6,2,3,1,0,4,2,-1,-1];
+seed.forEach(v=>{const cn=document.createElement('canvas');cn.width=44;cn.height=44;const c=cn.getContext('2d');
+  if(v<0){c.strokeStyle=cv('--line');c.lineWidth=2;c.strokeRect(4,4,36,36);}
+  else{c.fillStyle=cv(moods[v][2]);c.beginPath();c.roundRect?c.roundRect(2,2,40,40,8):c.rect(2,2,40,40);c.fill();
+    c.save();c.translate(-4,-4);const s=cn.width/52*1;c.scale(0.92,0.92);moodFace(c,moods[v][0]);c.restore();}
+  calMini.appendChild(cn);});
+
+/* ---------- multi-span timelines ---------- */
+function hourLabel(p){let hr=Math.round(6+p*18);let ap=(hr%24)<12||hr>=24?'a':'p';let d=hr%12;if(d===0)d=12;return d+ap;}
+function multiTimeline(el,accentTok,outEl,counterId,label){
+  const spans=[];let drag=null;
+  function pct(e){const r=el.getBoundingClientRect();return Math.max(0,Math.min(1,((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width));}
+  function render(){el.querySelectorAll('.seg').forEach(n=>n.remove());
+    spans.forEach((s,i)=>{const a=Math.min(s.a,s.b),b=Math.max(s.a,s.b);const d=document.createElement('div');d.className='seg';
+      d.style.left=(a*100)+'%';d.style.width=((b-a)*100)+'%';d.style.background='color-mix(in srgb,'+cv(accentTok)+' 66%,transparent)';
+      const x=document.createElement('div');x.className='x';x.textContent='&times;';x.onclick=ev=>{ev.stopPropagation();spans.splice(i,1);render();};
+      d.appendChild(x);el.appendChild(d);});
+    document.getElementById(counterId).textContent=spans.length;
+    outEl.innerHTML=spans.length? spans.map(s=>hourLabel(Math.min(s.a,s.b))+'&rarr;'+hourLabel(Math.max(s.a,s.b))).join(' &middot; ') : ('drag to add a '+label+' span');
+    if(accentTok==='--joy'&&spans.length)outEl.innerHTML='&#9749; '+spans.length+' pot'+(spans.length>1?'s':'')+' &middot; <b>~'+(spans.length*100)+'&nbsp;mg</b> &middot; '+outEl.innerHTML;
+  }
+  el.addEventListener('pointerdown',e=>{if(e.target.classList.contains('x'))return;drag={a:pct(e),b:pct(e)};spans.push(drag);el.setPointerCapture(e.pointerId);render();});
+  el.addEventListener('pointermove',e=>{if(!drag)return;drag.b=pct(e);render();});
+  el.addEventListener('pointerup',()=>{if(drag){if(Math.abs(drag.a-drag.b)<0.02)spans.pop();drag=null;render();}});
+  render();
+}
+multiTimeline(document.getElementById('tlTired'),'--tired',document.getElementById('tiredOut'),'t-tired','tired');
+multiTimeline(document.getElementById('tlCaf'),'--joy',document.getElementById('cafOut'),'t-caf','coffee');
+
+/* ---------- food: time scrubber + type-ahead + multi-add ---------- */
+const foodTime=document.getElementById('foodTime'),foodKnob=document.getElementById('foodKnob'),foodTimeVal=document.getElementById('foodTimeVal');
+let foodPct=(19.5)/24;
+function fmtTime(p){let m=Math.round(p*24*60/15)*15;let h=Math.floor(m/60)%24,mn=m%60;let ap=h<12?'am':'pm';let d=h%12;if(d===0)d=12;return d+':'+String(mn).padStart(2,'0')+' '+ap;}
+function renderFoodTime(){foodKnob.style.left=(foodPct*100)+'%';foodTimeVal.textContent=fmtTime(foodPct);}
+renderFoodTime();
+let fDrag=false;
+function fp(e){const r=foodTime.getBoundingClientRect();return Math.max(0,Math.min(1,((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width));}
+foodTime.addEventListener('pointerdown',e=>{fDrag=true;foodPct=fp(e);renderFoodTime();foodTime.setPointerCapture(e.pointerId);});
+foodTime.addEventListener('pointermove',e=>{if(fDrag){foodPct=fp(e);renderFoodTime();}});
+foodTime.addEventListener('pointerup',()=>fDrag=false);
+const commonFoods=['oatmeal','pad thai','rice bowl','toast and eggs','ramen','salad','burrito','leftovers'];
+const commonPlaces=['Noodle Bar','Corner Cafe','Green Bowl'];
+function ahead(input,sugg,pool){function r(){const q=input.value.toLowerCase();sugg.innerHTML='';
+  pool.filter(x=>x.toLowerCase().includes(q)&&x.toLowerCase()!==q).slice(0,5).forEach(x=>{const c=document.createElement('button');c.className='chip';c.textContent=x;c.onmousedown=ev=>{ev.preventDefault();input.value=x;r();};sugg.appendChild(c);});}
+  input.addEventListener('input',r);input.addEventListener('focus',r);}
+const foodIn=document.getElementById('foodIn'),placeIn=document.getElementById('placeIn'),foodAdded=document.getElementById('foodAdded');
+ahead(foodIn,document.getElementById('foodSugg'),commonFoods);ahead(placeIn,document.getElementById('placeSugg'),commonPlaces);
+let foodN=0;
+function addFood(){if(!foodIn.value.trim())return;if(!foodN)foodAdded.innerHTML='';
+  const t=document.createElement('div');t.className='tagm';
+  t.textContent=fmtTime(foodPct)+'  '+String.fromCharCode(183)+'  '+foodIn.value.trim()+(placeIn.value.trim()?'  @ '+placeIn.value.trim():'');
+  foodAdded.appendChild(t);foodIn.value='';placeIn.value='';document.getElementById('foodSugg').innerHTML='';
+  foodN++;document.getElementById('t-food').textContent=foodN;}
+document.getElementById('foodAdd').onclick=addFood;
+foodIn.addEventListener('keydown',e=>{if(e.key==='Enter')addFood();});
+
+/* ---------- theme + loop ---------- */
+function redraw(){document.querySelectorAll('.mascotc').forEach(drawMascotThumb);
+  document.querySelectorAll('.tile').forEach((b,i)=>{b.style.background=cv(moods[i][2]);moodFace(b.querySelector('canvas').getContext('2d'),moods[i][0]);});
+  drawLogo();}
+document.getElementById('themeBtn').onclick=()=>{const d=isDark();document.documentElement.setAttribute('data-theme',d?'light':'dark');
+  document.getElementById('themeLbl').textContent=d?'Day':'Dusk';redraw();};
+document.querySelectorAll('#mascotPicks .pick').forEach(p=>p.onclick=()=>{document.querySelectorAll('#mascotPicks .pick').forEach(x=>x.classList.remove('sel'));p.classList.add('sel');picks.mascot=p.dataset.m;});
+const logo=document.getElementById('logo');
+function drawLogo(){const c=logo.getContext('2d');c.clearRect(0,0,34,34);px(c,32,32,1.05,o=>drawCritter(o,picks.mascot,false));}
+setupHero();redraw();
+let start=performance.now();
+function loop(now){heroFrame(now-start);if(!reduce)requestAnimationFrame(loop);}
+if(reduce)heroFrame(0);else requestAnimationFrame(loop);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
+</script>

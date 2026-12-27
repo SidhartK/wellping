@@ -1,0 +1,57 @@
+# ── macOS ────────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# ── Xcode: build output ──────────────────────────────────
+build/
+DerivedData/
+*.xcarchive
+*.ipa
+*.dSYM
+*.dSYM.zip
+*.hmap
+
+# ── Xcode: per-user state (keep xcshareddata/, it holds the schemes) ──
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+timeline.xctimeline
+playground.xcworkspace
+
+# ── Swift Package Manager ────────────────────────────────
+.build/
+.swiftpm/
+# Package.resolved is committed so builds stay reproducible.
+
+# ── Signing and secrets: never commit ────────────────────
+*.p8
+*.p12
+*.cer
+*.certSigningRequest
+*.mobileprovision
+*.provisionprofile
+*.pem
+*.key
+.env
+.env.*
+Secrets.xcconfig
+*.secrets.xcconfig
+
+# ── Claude Code: personal settings ───────────────────────
+.claude/settings.local.json
+
+# ── Raw art downloads ────────────────────────────────────
+# Original CraftPix packs (PSDs, coupons, licences). Not used by the build:
+# the app's images live in WellPing/Resources/Art.xcassets. The licence
+# forbids redistributing the source files.
+art/
+
+# ── Editors ──────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*~
